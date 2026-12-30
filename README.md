@@ -71,7 +71,7 @@ Verification emails are sent from `noreply@mail.spillit.in`. To run your own cop
 ## Project layout
 
 ```text
-assets/            Fonts and their licences
+assets/            Fonts, with the notices they must ship with
 emails/            Verification email
 src/
   app/             Pages, server actions and API routes
@@ -88,7 +88,3 @@ src/
 ## If something isn't working
 
 **Sign-up, login and messages all return server errors.** The database is probably unreachable. MongoDB Atlas pauses free clusters after a long quiet spell: open the cluster in Atlas, press **Resume** and wait for it to finish.
-
-## Licence
-
-The code is MIT licensed. The fonts in `assets/` use the SIL Open Font License.
