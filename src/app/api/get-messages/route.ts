@@ -3,9 +3,7 @@ import { authOptions } from '../auth/[...nextauth]/options';
 import dbConnect from '@/lib/dbConnect';
 import UserModel from '@/model/user.model';
 import { User } from 'next-auth';
-import { RequestStore } from 'next/dist/server/app-render/work-unit-async-storage.external';
 import mongoose from 'mongoose';
-import { Types } from 'mongoose';
 
 export async function GET(request: Request) {
 	await dbConnect();
