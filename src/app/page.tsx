@@ -1,90 +1,119 @@
-'use client';
+import { Blob } from '@/components/Blob';
+import { DryingDemo } from '@/components/DryingDemo';
+import { StartLink } from '@/components/StartLink';
+import { TryIt } from '@/components/TryIt';
 
-import { Mail, Sparkles, ShieldCheck, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { useSession } from 'next-auth/react';
+const controls = [
+	{
+		title: 'Close it whenever you like',
+		body: 'One switch stops new messages. Your link stays yours, and you can open it again later.',
+	},
+	{
+		title: 'Delete anything, right away',
+		body: 'You don’t have to wait 48 hours for a message you never wanted to read.',
+	},
+	{
+		title: 'Only you can read them',
+		body: 'Messages land in your private inbox. Nothing is posted on your public page.',
+	},
+];
 
 export default function Home() {
-	const { data: session } = useSession();
-
 	return (
-		<main className="flex-grow flex flex-col bg-background text-foreground overflow-hidden">
-			{/* Hero Section */}
-			<section className="relative flex flex-col items-center justify-center px-6 py-16 md:py-20 text-center min-h-[60vh]">
-				{/* Background Glow */}
-				<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
-
-				<div className="relative z-10 max-w-3xl space-y-8">
-
-					
-					<h1 className="text-5xl md:text-7xl font-bold tracking-tight text-white drop-shadow-sm">
-						Send and receive <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">honest</span>, anonymous messages.
+		<main className="grow overflow-x-clip">
+			<section className="mx-auto grid max-w-6xl items-center gap-4 px-5 pt-6 pb-20 md:px-8 lg:grid-cols-[1.35fr_1fr] lg:pt-10 lg:pb-28">
+				<div className="relative z-10">
+					<h1 className="text-[clamp(3.25rem,8vw,6.25rem)]">
+						Say it before it dries.
 					</h1>
-					
-					<p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-						Spillit is your secret space for unfiltered feedback. Share your unique link, get real thoughts from friends, and use AI to spark amazing conversations.
+					<p className="mt-6 max-w-md text-xl leading-normal">
+						Share your link and friends can message you anonymously.
+						Every message disappears after 48&nbsp;hours.
 					</p>
-
-					<div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
-						<Link href={session ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto">
-							<Button size="lg" className="w-full sm:w-auto text-base rounded-full px-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:scale-105">
-								{session ? "Go to Dashboard" : "Get Started"} <ArrowRight className="ml-2 h-4 w-4" />
-							</Button>
-						</Link>
+					<div className="mt-8">
+						<StartLink />
+					</div>
+				</div>
+				<div className="relative mx-auto w-full max-w-xl lg:-mr-24 lg:w-[calc(100%+6rem)]">
+					<Blob className="w-full text-cherry" />
+					<div className="absolute inset-[24%_24%_26%_22%] flex flex-col justify-center text-white">
+						<p className="font-heading text-[clamp(1.75rem,7.5vw,2.75rem)] leading-[1.1]">
+							You still have my blue hoodie.
+						</p>
+						<p className="mt-3 text-lg">47 hours left</p>
 					</div>
 				</div>
 			</section>
 
-			{/* Features Section */}
-			<section className="relative px-6 py-24 bg-card/30 backdrop-blur-md">
-				<div className="max-w-5xl mx-auto">
-					<div className="text-center mb-16">
-						<h2 className="text-3xl md:text-4xl font-bold mb-4">Everything you need to connect</h2>
-						<p className="text-muted-foreground text-lg">Powerful features wrapped in a beautiful, secure interface.</p>
-					</div>
-
-					<div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-						{/* Feature 1 */}
-						<div className="p-8 rounded-3xl bg-card border border-border shadow-xl hover:border-primary/50 transition-colors group">
-							<div className="h-12 w-12 rounded-2xl bg-primary/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-								<Mail className="h-6 w-6 text-primary" />
-							</div>
-							<h3 className="text-xl font-semibold mb-3">Anonymous Message Board</h3>
-							<p className="text-muted-foreground leading-relaxed">
-								Get your own personal link to share on social media. Anyone can send you a message without revealing their identity.
-							</p>
-						</div>
-
-						{/* Feature 2 */}
-						<div className="p-8 rounded-3xl bg-card border border-border shadow-xl hover:border-primary/50 transition-colors group">
-							<div className="h-12 w-12 rounded-2xl bg-blue-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-								<Sparkles className="h-6 w-6 text-blue-400" />
-							</div>
-							<h3 className="text-xl font-semibold mb-3">AI-Suggested Prompts</h3>
-							<p className="text-muted-foreground leading-relaxed">
-								Writer's block? Visitors can click a button to have Google's Gemini AI generate unique, engaging questions to ask you instantly.
-							</p>
-						</div>
-
-						{/* Feature 3 */}
-						<div className="p-8 rounded-3xl bg-card border border-border shadow-xl hover:border-primary/50 transition-colors group">
-							<div className="h-12 w-12 rounded-2xl bg-purple-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-								<ShieldCheck className="h-6 w-6 text-purple-400" />
-							</div>
-							<h3 className="text-xl font-semibold mb-3">Full Message Control</h3>
-							<p className="text-muted-foreground leading-relaxed">
-								You are in control. Easily toggle your profile to stop accepting new messages at any time, straight from your private dashboard.
-							</p>
-						</div>
-					</div>
+			<section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:px-8 lg:grid-cols-2 lg:gap-20 lg:py-24">
+				<div className="lg:pt-8">
+					<h2 className="text-5xl md:text-6xl">
+						Go on, tell Riya something
+					</h2>
+					<p className="mt-5 max-w-md text-lg leading-normal">
+						This is what friends see when they open your link. No
+						account, no name, just a box and a button. Riya is made
+						up, so say what you like.
+					</p>
 				</div>
+				<TryIt />
 			</section>
 
-			{/* Footer */}
-			<footer className="text-center py-8 text-sm text-muted-foreground bg-background">
-				© {new Date().getFullYear()} Spillit. Designed with 💜
-			</footer>
+			<section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:px-8 lg:grid-cols-2 lg:gap-20 lg:py-24">
+				<div className="lg:order-2 lg:pt-4">
+					<h2 className="text-5xl md:text-6xl">
+						Bright, then faint, then gone
+					</h2>
+					<p className="mt-5 max-w-md text-lg leading-normal">
+						New messages land in full colour and fade as their time
+						runs out, so you know which ones to read first. Drag the
+						slider to watch one dry.
+					</p>
+				</div>
+				<DryingDemo />
+			</section>
+
+			<section className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-24">
+				<h2 className="max-w-2xl text-5xl md:text-6xl">
+					Your link, your rules
+				</h2>
+				<dl className="mt-10 border-t border-ink/25">
+					{controls.map((control) => (
+						<div
+							key={control.title}
+							className="grid gap-2 border-b border-ink/25 py-6 md:grid-cols-2 md:gap-10"
+						>
+							<dt className="text-xl font-semibold">
+								{control.title}
+							</dt>
+							<dd className="max-w-lg text-lg leading-normal">
+								{control.body}
+							</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+
+			<section className="relative mt-16 bg-cherry text-white">
+				<svg
+					viewBox="0 0 1440 90"
+					preserveAspectRatio="none"
+					aria-hidden="true"
+					className="absolute bottom-[calc(100%-1px)] h-12 w-full text-cherry md:h-20"
+					fill="currentColor"
+				>
+					<path d="M0 90V52c120-42 230-46 340-14s190 44 300 8 210-58 330-22 170 40 270 18 150-30 200-16v64Z" />
+				</svg>
+				<div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 pt-14 pb-16 md:px-8 md:pt-20 md:pb-24">
+					<h2 className="max-w-3xl text-6xl md:text-8xl">
+						Somebody has something to tell you
+					</h2>
+					<StartLink variant="secondary" />
+				</div>
+				<footer className="mx-auto max-w-6xl px-5 pb-8 md:px-8">
+					© {new Date().getFullYear()} Spillit
+				</footer>
+			</section>
 		</main>
 	);
 }

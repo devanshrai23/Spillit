@@ -7,22 +7,14 @@
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
-	--font-sans: var(--font-sans);
-	--font-mono: var(--font-geist-mono);
-	--font-heading: var(--font-sans);
-	--color-sidebar-ring: var(--sidebar-ring);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar: var(--sidebar);
-	--color-chart-5: var(--chart-5);
-	--color-chart-4: var(--chart-4);
-	--color-chart-3: var(--chart-3);
-	--color-chart-2: var(--chart-2);
-	--color-chart-1: var(--chart-1);
+	--font-sans: var(--font-hanken), system-ui, sans-serif;
+	--font-heading: var(--font-bagel), system-ui, sans-serif;
+	--color-cherry: var(--cherry);
+	--color-cherry-deep: var(--cherry-deep);
+	--color-drying: var(--drying);
+	--color-ink: var(--ink);
+	--color-tabletop: var(--tabletop);
+	--ease-spill: cubic-bezier(0.23, 1, 0.32, 1);
 	--color-ring: var(--ring);
 	--color-input: var(--input);
 	--color-border: var(--border);
@@ -49,95 +41,91 @@
 }
 
 :root {
-	/* Deep, rich dark background as default for Midnight Glass */
-	--background: oklch(0.14 0.03 260); 
-	--foreground: oklch(0.98 0 0);
-	
-	/* Glassy cards */
-	--card: oklch(0.18 0.04 260 / 0.5); 
-	--card-foreground: oklch(0.98 0 0);
-	--popover: oklch(0.18 0.04 260);
-	--popover-foreground: oklch(0.98 0 0);
-	
-	/* Vibrant primary accent (Electric Purple/Blue) */
-	--primary: oklch(0.65 0.25 290);
-	--primary-foreground: oklch(0.98 0 0);
-	
-	--secondary: oklch(0.25 0.05 260);
-	--secondary-foreground: oklch(0.98 0 0);
-	
-	--muted: oklch(0.22 0.04 260);
-	--muted-foreground: oklch(0.7 0.02 260);
-	
-	--accent: oklch(0.25 0.05 260);
-	--accent-foreground: oklch(0.98 0 0);
-	
-	--destructive: oklch(0.6 0.2 25);
-	
-	/* Subtle glass borders */
-	--border: oklch(0.98 0 0 / 0.1); 
-	--input: oklch(0.98 0 0 / 0.1);
-	--ring: oklch(0.65 0.25 290 / 0.5);
-	
-	--chart-1: oklch(0.65 0.25 290);
-	--chart-2: oklch(0.65 0.25 240);
-	--chart-3: oklch(0.65 0.25 190);
-	--chart-4: oklch(0.65 0.25 340);
-	--chart-5: oklch(0.65 0.25 40);
-	
-	--radius: 1rem; /* Softer, modern border radius */
-	
-	--sidebar: oklch(0.16 0.03 260);
-	--sidebar-foreground: oklch(0.98 0 0);
-	--sidebar-primary: oklch(0.65 0.25 290);
-	--sidebar-primary-foreground: oklch(0.98 0 0);
-	--sidebar-accent: oklch(0.22 0.04 260);
-	--sidebar-accent-foreground: oklch(0.98 0 0);
-	--sidebar-border: oklch(0.98 0 0 / 0.1);
-	--sidebar-ring: oklch(0.65 0.25 290 / 0.5);
-}
+	/* The Spill: fresh messages are cherry, then dry to pink, then to a ring */
+	--cherry: #d9163a;
+	--cherry-deep: #a80f2b;
+	--drying: #f3bcc5;
+	--ink: #14213d;
+	--tabletop: #dce9ee;
 
-.dark {
-	/* Keep the exact same Midnight Glass theme if forced to .dark */
-	--background: oklch(0.14 0.03 260); 
-	--foreground: oklch(0.98 0 0);
-	--card: oklch(0.18 0.04 260 / 0.5); 
-	--card-foreground: oklch(0.98 0 0);
-	--popover: oklch(0.18 0.04 260);
-	--popover-foreground: oklch(0.98 0 0);
-	--primary: oklch(0.65 0.25 290);
-	--primary-foreground: oklch(0.98 0 0);
-	--secondary: oklch(0.25 0.05 260);
-	--secondary-foreground: oklch(0.98 0 0);
-	--muted: oklch(0.22 0.04 260);
-	--muted-foreground: oklch(0.7 0.02 260);
-	--accent: oklch(0.25 0.05 260);
-	--accent-foreground: oklch(0.98 0 0);
-	--destructive: oklch(0.6 0.2 25);
-	--border: oklch(0.98 0 0 / 0.1); 
-	--input: oklch(0.98 0 0 / 0.1);
-	--ring: oklch(0.65 0.25 290 / 0.5);
-	--sidebar: oklch(0.16 0.03 260);
-	--sidebar-foreground: oklch(0.98 0 0);
-	--sidebar-primary: oklch(0.65 0.25 290);
-	--sidebar-primary-foreground: oklch(0.98 0 0);
-	--sidebar-accent: oklch(0.22 0.04 260);
-	--sidebar-accent-foreground: oklch(0.98 0 0);
-	--sidebar-border: oklch(0.98 0 0 / 0.1);
-	--sidebar-ring: oklch(0.65 0.25 290 / 0.5);
+	--background: var(--tabletop);
+	--foreground: var(--ink);
+	--card: #ffffff;
+	--card-foreground: var(--ink);
+	--popover: #ffffff;
+	--popover-foreground: var(--ink);
+	--primary: var(--cherry);
+	--primary-foreground: #ffffff;
+	--secondary: #ffffff;
+	--secondary-foreground: var(--ink);
+	--muted: #c8dbe3;
+	--muted-foreground: #45526b;
+	--accent: #c8dbe3;
+	--accent-foreground: var(--ink);
+	--destructive: var(--cherry-deep);
+	--border: #b3c9d3;
+	--input: #6f7f94;
+	--ring: var(--ink);
+	--radius: 0.875rem;
 }
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		@apply border-border outline-ring;
+	}
+	html {
+		@apply font-sans;
+		font-synthesis: none;
+		-webkit-tap-highlight-color: transparent;
 	}
 	body {
 		@apply bg-background text-foreground;
 	}
-	html {
-		@apply font-sans;
+	h1,
+	h2 {
+		@apply font-heading font-normal text-balance;
+		/* Bagel Fat One has long tails: any tighter and lines collide */
+		line-height: 1.08;
 	}
-	button, a {
+	::selection {
+		background: var(--cherry);
+		color: #ffffff;
+	}
+	button,
+	a {
 		cursor: pointer;
+	}
+	a:focus-visible {
+		outline: 3px solid var(--ring);
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
+}
+
+h1[class*='text-'],
+h2[class*='font-heading'],
+h2[class*='text-']:not([class*='font-sans']) {
+	line-height: 1.08;
+}
+
+/* Uneven corners, so a stack of messages reads as spills rather than cards */
+@utility spill-shape-1 {
+	border-radius: 34px 26px 40px 22px;
+}
+@utility spill-shape-2 {
+	border-radius: 24px 40px 26px 36px;
+}
+@utility spill-shape-3 {
+	border-radius: 38px 24px 32px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0ms !important;
 	}
 }

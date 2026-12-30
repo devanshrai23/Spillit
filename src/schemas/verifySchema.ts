@@ -4,6 +4,6 @@ export const verifySchema = z.object({
 	verifyCode: z
 		.string()
 		.length(6, {
-			message: 'Verify code must be 6 characters long',
+			message: 'Enter all 6 digits of the code',
 		}),
 });

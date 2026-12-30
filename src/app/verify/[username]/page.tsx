@@ -1,8 +1,15 @@
 'use client';
 
+import { useParams, useRouter } from 'next/navigation';
+import { zodResolver } from '@hookform/resolvers/zod';
+import axios, { AxiosError } from 'axios';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
+import { AccountPage } from '@/components/AccountPage';
 import { Button } from '@/components/ui/button';
 import {
 	Form,
+	FormControl,
 	FormField,
 	FormItem,
 	FormLabel,
@@ -10,76 +17,88 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { ApiResponse } from '@/types/ApiResponse';
-import { zodResolver } from '@hookform/resolvers/zod';
-import axios, { AxiosError } from 'axios';
-import { useParams, useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import * as z from 'zod';
 import { verifySchema } from '@/schemas/verifySchema';
-import React from 'react';
+import { ApiResponse } from '@/types/ApiResponse';
+
+const serverErrors: Record<string, string> = {
+	'Incorrect verification code': 'That code isn’t right. Check the email again.',
+	'Verification Code expired':
+		'That code has expired. Sign up again with the same email to get a new one.',
+	'User not found': 'We can’t find that account. Try signing up again.',
+};
 
 export default function VerifyAccount() {
 	const router = useRouter();
 	const params = useParams<{ username: string }>();
 	const form = useForm<z.infer<typeof verifySchema>>({
 		resolver: zodResolver(verifySchema),
-		defaultValues: {
-			verifyCode: ''
-		}
+		defaultValues: { verifyCode: '' },
 	});
+	const { isSubmitting } = form.formState;
 
 	const onSubmit = async (data: z.infer<typeof verifySchema>) => {
 		try {
-			const response = await axios.post<ApiResponse>(`/api/verify-code`, {
+			await axios.post<ApiResponse>('/api/verify-code', {
 				username: params.username,
 				code: data.verifyCode,
 			});
-
 			toast.add({
-				title: 'Success',
-				description: response.data.message,
+				title: 'Email confirmed',
+				description: 'Log in to open your link.',
+				type: 'success',
 			});
-
 			router.replace('/sign-in');
 		} catch (error) {
-			const axiosError = error as AxiosError<ApiResponse>;
-			toast.add({
-				title: 'Verification Failed',
-				description:
-					axiosError.response?.data.message ??
-					'An error occurred. Please try again.',
-				type: 'error',
+			const message = (error as AxiosError<ApiResponse>).response?.data
+				?.message;
+			form.setError('verifyCode', {
+				message:
+					serverErrors[message ?? ''] ??
+					'We couldn’t check that code. Try again in a moment.',
 			});
 		}
 	};
 
 	return (
-		<div className="flex justify-center items-center min-h-[calc(100vh-80px)] bg-background px-4 py-12">
-			<div className="w-full max-w-md p-8 space-y-8 bg-card/50 backdrop-blur-xl border border-border rounded-3xl shadow-2xl">
-				<div className="text-center">
-					<h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3 text-white">
-						Verify Account
-					</h1>
-					<p className="text-muted-foreground">Enter the verification code sent to your email</p>
-				</div>
-				<Form {...form}>
-					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-						<FormField
-							name="verifyCode"
-							control={form.control}
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel className="text-foreground">Verification Code</FormLabel>
-									<Input className="bg-input/50 border-border focus-visible:ring-primary h-11 text-center text-lg tracking-widest transition-all" {...field} placeholder="000000" />
-									<FormMessage className="text-destructive/90" />
-								</FormItem>
-							)}
-						/>
-						<Button type="submit" className="w-full h-11 mt-4 text-base bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl transition-all shadow-lg shadow-primary/20">Verify</Button>
-					</form>
-				</Form>
-			</div>
-		</div>
+		<AccountPage
+			title="Check your email"
+			intro="We sent you a 6-digit code. It works for one hour."
+		>
+			<Form {...form}>
+				<form
+					onSubmit={form.handleSubmit(onSubmit)}
+					className="space-y-6"
+					noValidate
+				>
+					<FormField
+						name="verifyCode"
+						control={form.control}
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Your code</FormLabel>
+								<FormControl>
+									<Input
+										inputMode="numeric"
+										autoComplete="one-time-code"
+										maxLength={6}
+										className="h-16 text-3xl font-semibold tracking-[0.3em] tabular-nums"
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					<Button
+						type="submit"
+						size="lg"
+						className="w-full"
+						disabled={isSubmitting}
+					>
+						{isSubmitting ? 'Checking…' : 'Confirm email'}
+					</Button>
+				</form>
+			</Form>
+		</AccountPage>
 	);
 }

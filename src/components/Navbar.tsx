@@ -1,54 +1,53 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
-import { Button } from './ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 export default function Navbar() {
-	const { data: session } = useSession();
-	const user = session?.user;
+	const { data: session, status } = useSession();
 	const pathname = usePathname();
-	const isAuthPage = pathname === '/sign-in' || pathname === '/sign-up';
-	const isPublicProfile = pathname.startsWith('/u/');
+	const hideLogin =
+		pathname.startsWith('/sign-') ||
+		pathname.startsWith('/verify') ||
+		pathname.startsWith('/u/');
 
 	return (
-		<nav className="p-4 md:p-6 sticky top-0 z-50 w-full bg-background/60 backdrop-blur-md supports-[backdrop-filter]:bg-background/40">
-			<div className="container mx-auto flex flex-col md:flex-row justify-between items-center">
-				<Link
-					href="/"
-					className="text-xl font-bold mb-4 md:mb-0"
-				>
-					Spillit
-				</Link>
-				{session ? (
-					<div className="flex items-center gap-4">
-						<span className="mr-4">
-							Welcome,{' '}
-							{user?.username ||
-								user?.email}
-						</span>
-						<Button
-							onClick={() => signOut()}
-							className="w-full md:w-auto rounded-full"
-							variant="secondary"
+		<header className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
+			<Link href="/" className="font-heading text-3xl leading-none">
+				spillit
+			</Link>
+			{session ? (
+				<nav className="flex items-center gap-1">
+					{pathname !== '/dashboard' && (
+						<Link
+							href="/dashboard"
+							className={buttonVariants({ variant: 'ghost' })}
 						>
-							Logout
-						</Button>
-					</div>
-				) : (
-					!isAuthPage && !isPublicProfile && (
-						<Link href="/sign-in">
-							<Button
-								className="w-full md:w-auto rounded-full bg-primary hover:bg-primary/90 text-primary-foreground"
-							>
-								Login
-							</Button>
+							Your messages
 						</Link>
-					)
-				)}
-			</div>
-		</nav>
+					)}
+					<Button
+						variant="ghost"
+						onClick={() => signOut({ callbackUrl: '/' })}
+					>
+						Log out
+					</Button>
+				</nav>
+			) : (
+				status !== 'loading' &&
+				!hideLogin && (
+					<nav>
+						<Link
+							href="/sign-in"
+							className={buttonVariants({ variant: 'ghost' })}
+						>
+							Log in
+						</Link>
+					</nav>
+				)
+			)}
+		</header>
 	);
 }

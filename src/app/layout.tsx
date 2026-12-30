@@ -1,23 +1,33 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import './globals.css';
 import AuthProvider from '@/context/AuthProvider';
 import Navbar from '@/components/Navbar';
 import { Toaster } from '@/components/ui/toast';
+import { siteUrl } from '@/lib/site';
 
-const geistSans = Geist({
-	variable: '--font-geist-sans',
-	subsets: ['latin'],
+// Stored in the repo so builds never depend on reaching Google Fonts
+const bagel = localFont({
+	src: '../../assets/BagelFatOne-latin.woff2',
+	variable: '--font-bagel',
+	weight: '400',
 });
 
-const geistMono = Geist_Mono({
-	variable: '--font-geist-mono',
-	subsets: ['latin'],
+const hanken = localFont({
+	src: '../../assets/HankenGrotesk-latin.woff2',
+	variable: '--font-hanken',
+	weight: '100 900',
 });
 
 export const metadata: Metadata = {
-	title: 'Spillit',
-	description: 'Send and receive honest, anonymous messages.',
+	metadataBase: new URL(siteUrl),
+	title: 'Spillit: anonymous messages that dry up in 48 hours',
+	description:
+		'Share your link and let friends message you anonymously. Every message disappears after 48 hours.',
+};
+
+export const viewport: Viewport = {
+	themeColor: '#dce9ee',
 };
 
 export default function RootLayout({
@@ -28,9 +38,9 @@ export default function RootLayout({
 	return (
 		<html
 			lang="en"
-			className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+			className={`${bagel.variable} ${hanken.variable} h-full antialiased`}
 		>
-			<body className="min-h-full flex flex-col">
+			<body className="flex min-h-full flex-col">
 				<AuthProvider>
 					<Navbar />
 					{children}
