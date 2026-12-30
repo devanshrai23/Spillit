@@ -5,6 +5,8 @@ import AuthProvider from '@/context/AuthProvider';
 import Navbar from '@/components/Navbar';
 import { Toaster } from '@/components/ui/toast';
 import { siteUrl } from '@/lib/site';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 // Stored in the repo so builds never depend on reaching Google Fonts
 const bagel = localFont({
@@ -46,6 +48,8 @@ export default function RootLayout({
 					{children}
 					<Toaster />
 				</AuthProvider>
+				<Analytics />
+				<SpeedInsights />
 			</body>
 		</html>
 	);
