@@ -48,12 +48,12 @@ export default function Home() {
 			<section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:px-8 lg:grid-cols-2 lg:gap-20 lg:py-24">
 				<div className="lg:pt-8">
 					<h2 className="text-5xl md:text-6xl">
-						Go on, tell Riya something
+						Go on, spill something
 					</h2>
 					<p className="mt-5 max-w-md text-lg leading-normal">
 						This is what friends see when they open your link. No
-						account, no name, just a box and a button. Riya is made
-						up, so say what you like.
+						account, no name, just a box and a button. This one is
+						for practice, so say what you like.
 					</p>
 				</div>
 				<TryIt />
