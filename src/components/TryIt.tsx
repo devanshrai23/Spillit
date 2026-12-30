@@ -10,7 +10,7 @@ const questions = [
 export function TryIt() {
 	return (
 		<SpillComposer
-			label="Your message to Riya"
+			label="Your message"
 			questions={questions}
 			defaultContent="You were right about the bangs. I should have listened."
 			onSend={async () => {}}
