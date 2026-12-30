@@ -1,7 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Trash2 } from 'lucide-react';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -14,87 +13,86 @@ import {
 	AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
+import {
+	drynessClass,
+	drynessFor,
+	hoursLeftFor,
+	timeLeftLabel,
+} from '@/lib/drying';
+import { cn } from '@/lib/utils';
 
-type Message = {
+export type InboxMessage = {
 	_id: string;
 	content: string;
-	createdAt: Date;
+	createdAt: string;
 };
 
 type MessageCardProps = {
-	message: Message;
-	onMessageDelete: (messageId: string) => void;
+	message: InboxMessage;
+	now: number;
+	onDelete: (messageId: string) => void;
 };
 
-export function MessageCard({ message, onMessageDelete }: MessageCardProps) {
-	const handleDeleteConfirm = () => {
-		onMessageDelete(message._id);
-	};
+const shapes = ['spill-shape-1', 'spill-shape-2', 'spill-shape-3'];
 
-	const displayDate = new Date(message.createdAt).toLocaleString();
+export function MessageCard({ message, now, onDelete }: MessageCardProps) {
+	const hoursLeft = hoursLeftFor(message.createdAt, now);
+	// Taken from the id, so a message keeps its shape when others are deleted
+	const shape = shapes[parseInt(message._id.slice(-2), 16) % shapes.length];
 
 	return (
-		<Card className="bg-background/40 backdrop-blur-md border border-border/50 shadow-md hover:shadow-primary/5 transition-all rounded-2xl overflow-hidden group">
-			<CardHeader>
-				<div className="flex justify-between items-start gap-4">
-					<CardTitle className="text-lg font-medium leading-relaxed text-foreground flex-1 break-words">
-						{message.content}
-					</CardTitle>
-					<AlertDialog>
-						<AlertDialogTrigger
-							render={
-								<Button
-									variant="destructive"
-									size="icon"
-									className="opacity-0 group-hover:opacity-100 transition-opacity rounded-xl h-8 w-8 bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground"
-								>
-									<X className="w-4 h-4" />
-								</Button>
-							}
-						/>
-						<AlertDialogContent>
-							<AlertDialogHeader>
-								<AlertDialogTitle>
-									Are you
-									absolutely
-									sure?
-								</AlertDialogTitle>
-								<AlertDialogDescription>
-									This
-									action
-									cannot
-									be
-									undone.
-									This
-									will
-									permanently
-									delete
-									this
-									message.
-								</AlertDialogDescription>
-							</AlertDialogHeader>
-							<AlertDialogFooter>
-								<AlertDialogCancel>
-									Cancel
-								</AlertDialogCancel>
-								<AlertDialogAction
-									onClick={
-										handleDeleteConfirm
-									}
-								>
-									Continue
-								</AlertDialogAction>
-							</AlertDialogFooter>
-						</AlertDialogContent>
-					</AlertDialog>
-				</div>
-				<div className="text-xs font-medium text-muted-foreground/60 mt-3 flex items-center gap-2">
-					<div className="h-1 w-1 rounded-full bg-primary/40"></div>
-					{displayDate}
-				</div>
-			</CardHeader>
-			<CardContent></CardContent>
-		</Card>
+		<li
+			className={cn(
+				'mb-4 break-inside-avoid border-2 py-5 pr-4 pl-6',
+				shape,
+				drynessClass[drynessFor(hoursLeft)],
+			)}
+		>
+			<p className="pt-1 pr-2 text-xl leading-snug wrap-anywhere whitespace-pre-wrap">
+				{message.content}
+			</p>
+			<div className="mt-3 flex items-center justify-between gap-4">
+				<time
+					dateTime={message.createdAt}
+					title={new Date(message.createdAt).toLocaleString()}
+					className="tabular-nums"
+				>
+					{timeLeftLabel(hoursLeft)}
+				</time>
+				<AlertDialog>
+					<AlertDialogTrigger
+						render={
+							<Button
+								variant="ghost"
+								size="icon"
+								aria-label="Delete message"
+								className="focus-visible:ring-current focus-visible:ring-offset-0"
+							>
+								<Trash2 aria-hidden="true" className="size-5" />
+							</Button>
+						}
+					/>
+					<AlertDialogContent>
+						<AlertDialogHeader>
+							<AlertDialogTitle>
+								Delete this message?
+							</AlertDialogTitle>
+							<AlertDialogDescription>
+								You won’t be able to get it back.
+							</AlertDialogDescription>
+						</AlertDialogHeader>
+						<AlertDialogFooter>
+							<AlertDialogCancel>Keep it</AlertDialogCancel>
+							<AlertDialogAction
+								variant="destructive"
+								onClick={() => onDelete(message._id)}
+							>
+								Delete
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
+			</div>
+		</li>
 	);
 }

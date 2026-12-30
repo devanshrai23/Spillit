@@ -1,187 +1,247 @@
 'use client';
 
-import { MessageCard } from '@/components/MessageCard';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useSession } from 'next-auth/react';
+import axios, { AxiosError } from 'axios';
+import { InboxMessage, MessageCard } from '@/components/MessageCard';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
-import { Loader2, RefreshCcw } from 'lucide-react';
-import { User } from 'next-auth';
-import { useSession } from 'next-auth/react';
-import React, { useCallback, useEffect, useState } from 'react';
-import axios, { AxiosError } from 'axios';
+import { hoursLeftFor } from '@/lib/drying';
+import { cn } from '@/lib/utils';
 import { ApiResponse } from '@/types/ApiResponse';
 
-type Message = {
-  _id: string;
-  content: string;
-  createdAt: Date;
-};
+const MINUTE = 60 * 1000;
 
-export default function UserDashboard() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSwitchLoading, setIsSwitchLoading] = useState(false);
-  const [acceptMessages, setAcceptMessages] = useState(true);
+const showError = (title: string) =>
+	toast.add({ title, description: 'Try again in a moment.', type: 'error' });
 
-  const { data: session } = useSession();
-  const switchLock = React.useRef(false);
+export default function Dashboard() {
+	const { data: session, status } = useSession();
+	const username = session?.user?.username;
 
-  const handleDeleteMessage = async (messageId: string) => {
-    try {
-      const response = await axios.delete<ApiResponse>(`/api/delete-message/${messageId}`);
-      toast.add({ title: response.data.message });
-      setMessages(messages.filter((message) => message._id !== messageId));
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiResponse>;
-      toast.add({ title: 'Error', description: axiosError.response?.data.message ?? 'Failed to delete message', type: 'error' });
-    }
-  };
+	const [messages, setMessages] = useState<InboxMessage[] | null>(null);
+	const [isRefreshing, setIsRefreshing] = useState(false);
+	// null until we know, so the switch never shows a state we made up
+	const [isAccepting, setIsAccepting] = useState<boolean | null>(null);
+	const [isSwitching, setIsSwitching] = useState(false);
+	const switchLock = useRef(false);
+	const [now, setNow] = useState(() => Date.now());
 
-  const fetchMessages = useCallback(async (refresh: boolean = false) => {
-    setIsLoading(true);
-    setIsSwitchLoading(false);
-    try {
-      const response = await axios.get<ApiResponse>('/api/get-messages');
-      setMessages((response.data.messages as unknown as Message[]) || []);
-      if (refresh) {
-        toast.add({ title: 'Refreshed Messages', description: 'Showing latest messages' });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiResponse>;
-      if (axiosError.response?.status === 401 && axiosError.response.data.message === 'User not found') {
-        // Safe to ignore, user just has no messages yet (the API throws 401 if user length === 0 from aggregation)
-        setMessages([]);
-      } else {
-        toast.add({ title: 'Error', description: axiosError.response?.data.message || 'Failed to fetch messages', type: 'error' });
-      }
-    } finally {
-      setIsLoading(false);
-      setIsSwitchLoading(false);
-    }
-  }, []);
+	useEffect(() => {
+		const timer = setInterval(() => setNow(Date.now()), MINUTE);
+		return () => clearInterval(timer);
+	}, []);
 
-  const fetchAcceptMessages = useCallback(async () => {
-    setIsSwitchLoading(true);
-    try {
-      const response = await axios.get<ApiResponse>('/api/accept-messages');
-      setAcceptMessages(response.data.isAcceptingMessages as boolean);
-    } catch (error) {
-      toast.add({ title: 'Error', description: 'Failed to fetch message settings', type: 'error' });
-    } finally {
-      setIsSwitchLoading(false);
-    }
-  }, []);
+	const fetchMessages = useCallback(async () => {
+		try {
+			const response = await axios.get('/api/get-messages');
+			setMessages(response.data.messages ?? []);
+		} catch (error) {
+			const response = (error as AxiosError<ApiResponse>).response;
+			// The API answers 401 "User not found" for an empty inbox
+			if (
+				response?.status === 401 &&
+				response.data.message === 'User not found'
+			) {
+				setMessages([]);
+			} else {
+				setMessages((current) => current ?? []);
+				showError('Your messages didn’t load');
+			}
+		}
+		setNow(Date.now());
+	}, []);
 
-  useEffect(() => {
-    if (!session || !session.user) return;
-    fetchMessages();
-    fetchAcceptMessages();
-  }, [session, fetchMessages, fetchAcceptMessages]);
+	const fetchAccepting = useCallback(async () => {
+		try {
+			const response =
+				await axios.get<ApiResponse>('/api/accept-messages');
+			setIsAccepting(response.data.isAcceptingMessages ?? false);
+		} catch {
+			showError('Your link settings didn’t load');
+		}
+	}, []);
 
-  const handleSwitchChange = async (checked: boolean) => {
-    if (switchLock.current) return;
-    switchLock.current = true;
-    setIsSwitchLoading(true);
-    try {
-      const response = await axios.post<ApiResponse>('/api/accept-messages', {
-        acceptMessages: checked,
-      });
-      setAcceptMessages(checked);
-      toast.add({ title: response.data.message });
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiResponse>;
-      toast.add({ title: 'Error', description: axiosError.response?.data.message ?? 'Failed to update message settings', type: 'error' });
-    } finally {
-      setIsSwitchLoading(false);
-      switchLock.current = false;
-    }
-  };
+	useEffect(() => {
+		if (!username) return;
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- state is only set after the request resolves
+		fetchMessages();
+		fetchAccepting();
+	}, [username, fetchMessages, fetchAccepting]);
 
-  if (!session || !session.user) {
-    return <div className="text-center p-8">Please login to view dashboard</div>;
-  }
+	const refresh = async () => {
+		setIsRefreshing(true);
+		await fetchMessages();
+		setIsRefreshing(false);
+	};
 
-  const { username, email } = session.user as User;
-  
-  // Use a fallback for baseUrl if window is undefined
-  const baseUrl = typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.host}` : '';
-  const profileUrl = `${baseUrl}/u/${username || email?.split('@')[0]}`; // fallback to email prefix if no username
+	const changeAccepting = async (accepting: boolean) => {
+		if (switchLock.current) return;
+		switchLock.current = true;
+		setIsSwitching(true);
+		try {
+			await axios.post('/api/accept-messages', {
+				acceptMessages: accepting,
+			});
+			setIsAccepting(accepting);
+		} catch {
+			showError('Your link didn’t change');
+		} finally {
+			setIsSwitching(false);
+			switchLock.current = false;
+		}
+	};
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(profileUrl);
-    toast.add({ title: 'URL Copied!' });
-  };
+	const deleteMessage = async (messageId: string) => {
+		try {
+			await axios.delete(`/api/delete-message/${messageId}`);
+			setMessages(
+				(current) =>
+					current?.filter((message) => message._id !== messageId) ??
+					null,
+			);
+			toast.add({ title: 'Message deleted' });
+		} catch {
+			showError('That message wasn’t deleted');
+		}
+	};
 
-  return (
-    <div className="container mx-auto my-8 px-4 md:px-8 w-full max-w-6xl">
-      <div className="bg-card/50 backdrop-blur-xl border border-border rounded-3xl shadow-2xl p-6 md:p-8">
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-6 text-white">
-          User Dashboard
-        </h1>
+	if (status === 'loading') {
+		return (
+			<main className="grow" aria-busy="true">
+				<p className="sr-only">Loading your messages</p>
+			</main>
+		);
+	}
 
-        <div className="mb-8">
-          <h2 className="text-lg font-semibold mb-3 text-foreground">Copy Your Unique Link</h2>
-          <div className="flex items-center space-x-2">
-            <input
-              type="text"
-              value={profileUrl}
-              disabled
-              className="bg-input/50 border-border text-muted-foreground border rounded-xl w-full p-3 focus-visible:ring-primary transition-all h-11"
-            />
-            <Button onClick={copyToClipboard} className="h-11 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl transition-all shadow-lg shadow-primary/20">
-              Copy
-            </Button>
-          </div>
-        </div>
+	if (!username) {
+		return (
+			<main className="mx-auto w-full max-w-6xl grow px-5 pt-4 md:px-8 lg:pt-12">
+				<h1 className="text-5xl md:text-7xl">
+					Log in to see your messages
+				</h1>
+				<Link
+					href="/sign-in"
+					className={buttonVariants({
+						variant: 'ink',
+						size: 'lg',
+						className: 'mt-8',
+					})}
+				>
+					Log in
+				</Link>
+			</main>
+		);
+	}
 
-        <div className="mb-6 flex items-center bg-background/40 p-4 rounded-xl border border-border w-fit">
-          <Switch
-            checked={acceptMessages}
-            onCheckedChange={handleSwitchChange}
-            disabled={isSwitchLoading}
-          />
-          <span className="ml-3 font-medium text-foreground">
-            Accept Messages: <span className={acceptMessages ? 'text-emerald-400' : 'text-destructive'}>{acceptMessages ? 'On' : 'Off'}</span>
-          </span>
-        </div>
-        
-        <Separator className="bg-border/60 my-6" />
+	const profileUrl = `${window.location.origin}/u/${username}`;
 
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-white">Your Messages</h2>
-          <Button
-            variant="outline"
-            className="rounded-full bg-background/50 hover:bg-background border-border"
-            onClick={(e) => {
-              e.preventDefault();
-              fetchMessages(true);
-            }}
-          >
-            {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            ) : (
-              <RefreshCcw className="h-4 w-4 text-primary" />
-            )}
-          </Button>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {messages.length > 0 ? (
-            messages.map((message) => (
-              <MessageCard
-                key={message._id}
-                message={message}
-                onMessageDelete={handleDeleteMessage}
-              />
-            ))
-          ) : (
-            <div className="col-span-full py-12 text-center bg-background/30 rounded-2xl border border-border border-dashed">
-              <p className="text-muted-foreground">No messages to display.</p>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+	const copyLink = async () => {
+		try {
+			await navigator.clipboard.writeText(profileUrl);
+			toast.add({ title: 'Link copied', type: 'success' });
+		} catch {
+			toast.add({
+				title: 'Your browser blocked copying',
+				description: 'Select the link and copy it yourself.',
+				type: 'error',
+			});
+		}
+	};
+
+	const visible =
+		messages?.filter(
+			(message) => hoursLeftFor(message.createdAt, now) > 0,
+		) ?? null;
+
+	const heading =
+		visible === null
+			? 'Your messages'
+			: visible.length === 0
+				? 'Nothing spilled yet'
+				: `${visible.length} ${visible.length === 1 ? 'spill' : 'spills'}`;
+
+	return (
+		<main className="mx-auto w-full max-w-6xl grow px-5 pt-2 pb-20 md:px-8 lg:pt-6">
+			<section
+				aria-label="Your link"
+				className="grid gap-6 rounded-[2rem] bg-white p-5 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12"
+			>
+				<div className="min-w-0">
+					<h2 className="font-sans text-base font-semibold">
+						Your link
+					</h2>
+					<div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3">
+						<p className="min-w-0 text-xl break-all select-all">
+							{profileUrl.replace(/^https?:\/\//, '')}
+						</p>
+						<Button onClick={copyLink}>Copy link</Button>
+					</div>
+				</div>
+				<label
+					className={cn(
+						'flex items-center justify-between gap-6',
+						isAccepting === null && 'invisible',
+					)}
+				>
+					<span>
+						<span className="block font-semibold">
+							{isAccepting
+								? 'You’re taking messages'
+								: 'You’re not taking messages'}
+						</span>
+						<span className="mt-1 block leading-normal">
+							{isAccepting
+								? 'Anyone with your link can write to you.'
+								: 'Turn this on before you share your link.'}
+						</span>
+					</span>
+					<Switch
+						checked={isAccepting ?? false}
+						onCheckedChange={changeAccepting}
+						disabled={isSwitching || isAccepting === null}
+						aria-label="Take messages"
+					/>
+				</label>
+			</section>
+
+			<section className="mt-12 lg:mt-16">
+				<div className="flex flex-wrap items-center justify-between gap-4">
+					<h1 className="text-5xl md:text-6xl">
+						{heading}
+					</h1>
+					<Button
+						variant="outline"
+						onClick={refresh}
+						disabled={isRefreshing || visible === null}
+					>
+						{isRefreshing ? 'Checking…' : 'Check for new ones'}
+					</Button>
+				</div>
+
+				{visible?.length === 0 && (
+					<p className="mt-4 max-w-md text-lg leading-normal">
+						{isAccepting === false
+							? 'Your link is closed. Turn it on above, then share it with friends.'
+							: 'Share your link with friends. Their messages show up here for 48 hours.'}
+					</p>
+				)}
+
+				{visible !== null && visible.length > 0 && (
+					<ul className="mt-8 gap-4 md:columns-2">
+						{visible.map((message) => (
+							<MessageCard
+								key={message._id}
+								message={message}
+								now={now}
+								onDelete={deleteMessage}
+							/>
+						))}
+					</ul>
+				)}
+			</section>
+		</main>
+	);
 }

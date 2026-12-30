@@ -43,7 +43,5 @@ tmp-ama-app/
 
 # Internal Documentation
 AGENTS.md
-ARCHITECTURE.md
 CLAUDE.md
-EchoBox-Redesign-Documentation.md
-Local-Testing-and-Deployment-Workflow.md
+CODEBASE_REVIEW.md
