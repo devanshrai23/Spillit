@@ -84,7 +84,3 @@ src/
   model/           Mongoose models
   schemas/         Zod validation rules
 ```
-
-## If something isn't working
-
-**Sign-up, login and messages all return server errors.** The database is probably unreachable. MongoDB Atlas pauses free clusters after a long quiet spell: open the cluster in Atlas, press **Resume** and wait for it to finish.
