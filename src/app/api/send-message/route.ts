@@ -1,11 +1,32 @@
 import dbConnect from '@/lib/dbConnect';
 import UserModel from '@/model/user.model';
 import { Message } from '@/model/user.model';
+import { messageSchema } from '@/schemas/messageSchema';
+import { usernameValidation } from '@/schemas/signUpSchema';
+
+const sendMessageSchema = messageSchema.extend({
+	username: usernameValidation,
+});
 
 export async function POST(request: Request) {
+	// A malformed JSON body becomes null, which fails validation below
+	const body = await request.json().catch(() => null);
+	const result = sendMessageSchema.safeParse(body);
+	if (!result.success) {
+		return Response.json(
+			{
+				success: false,
+				message: result.error.issues
+					.map((issue) => issue.message)
+					.join(', '),
+			},
+			{ status: 400 },
+		);
+	}
+	const { username, content } = result.data;
+
 	await dbConnect();
 
-	const { username, content } = await request.json();
 	try {
 		const user = await UserModel.findOne({ username: username });
 		if (!user) {

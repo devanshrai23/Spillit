@@ -2,12 +2,28 @@ import dbConnect from '@/lib/dbConnect';
 import userModel from '@/model/user.model';
 import bcrypt from 'bcryptjs';
 import { sendVerificationEmail } from '@/helpers/sendVerificationEmail';
+import { signUpSchema } from '@/schemas/signUpSchema';
 
 export async function POST(request: Request) {
+	// A malformed JSON body becomes null, which fails validation below
+	const body = await request.json().catch(() => null);
+	const result = signUpSchema.safeParse(body);
+	if (!result.success) {
+		return Response.json(
+			{
+				success: false,
+				message: result.error.issues
+					.map((issue) => issue.message)
+					.join(', '),
+			},
+			{ status: 400 },
+		);
+	}
+	const { username, email, password } = result.data;
+
 	await dbConnect();
 
 	try {
-		const { username, email, password } = await request.json();
 
 		const existingUserVerifiedByUsername = await userModel.findOne({
 			username,
